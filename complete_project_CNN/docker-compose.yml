@@ -1,0 +1,35 @@
+
+services:
+  nexus-backend:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: nexusguard-backend
+    ports:
+      - "5001:5001"
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./data_cicids:/app/data_cicids
+    environment:
+      - FLASK_ENV=production
+    # Required for Scapy to sniff host network traffic properly
+    network_mode: host
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    restart: unless-stopped
+
+  nexus-dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    container_name: nexusguard-dashboard
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:5001
+    depends_on:
+      - nexus-backend
+    network_mode: host
+    restart: unless-stopped

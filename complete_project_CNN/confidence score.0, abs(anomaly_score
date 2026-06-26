@@ -1,0 +1,1 @@
+confidence = min(95.0, abs(anomaly_score) * 20 + 70)
